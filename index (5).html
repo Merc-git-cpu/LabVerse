@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR Science Lab</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+</head>
+<body>
+<a-scene background="color: #b9d3d6">
+  <a-entity light="type: ambient; intensity: 0.7"></a-entity>
+  <a-entity light="type: directional; intensity: 0.6" position="1 3 2"></a-entity>
+
+  <!-- room -->
+  <a-plane rotation="-90 0 0" width="10" height="8" color="#8a6f55"></a-plane>
+  <a-plane position="0 2 -3" width="10" height="4" color="#e8e2d0"></a-plane>
+  <a-text value="VR SCIENCE LAB" position="0 3.3 -2.95" align="center" color="#173f35" width="6"></a-text>
+
+  <!-- physics table: simple pendulum -->
+  <a-entity position="-1.4 0 -2">
+    <a-box position="0 0.75 0" width="1.6" height="0.08" depth="0.8" color="#5a3b28"></a-box>
+    <a-box position="0 0.37 0" width="1.4" height="0.74" depth="0.1" color="#46301f"></a-box>
+    <a-cylinder position="-0.5 1.55 0" radius="0.02" height="1.55" color="#555"></a-cylinder>
+    <a-box position="-0.25 2.32 0" width="0.55" height="0.04" depth="0.04" color="#555"></a-box>
+    <a-entity id="pivot" position="0 2.3 0">
+      <a-cylinder id="string" radius="0.004" color="#222"></a-cylinder>
+      <a-sphere id="bob" radius="0.07" color="#b58a2a" metalness="0.8" roughness="0.3"></a-sphere>
+    </a-entity>
+    <a-text id="pInfo" position="0 2.75 0" align="center" color="#111" width="2.4"></a-text>
+    <a-entity class="btn" data-act="short" data-label="Length -" position="-0.55 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="long" data-label="Length +" position="-0.18 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="swing" data-label="Start / Stop" position="0.19 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="record" data-label="Record" position="0.56 0.6 0.45"></a-entity>
+    <a-text id="pTable" position="0.75 1.65 0" color="#111" width="1.5" value="Record readings here"></a-text>
+  </a-entity>
+
+  <!-- chemistry table: titration -->
+  <a-entity position="1.4 0 -2">
+    <a-box position="0 0.75 0" width="1.6" height="0.08" depth="0.8" color="#2f3b40"></a-box>
+    <a-box position="0 0.37 0" width="1.4" height="0.74" depth="0.1" color="#222b2f"></a-box>
+    <a-cylinder position="-0.3 1.5 0" radius="0.02" height="1.45" color="#555"></a-cylinder>
+    <a-box position="-0.15 1.8 0" width="0.3" height="0.03" depth="0.03" color="#555"></a-box>
+    <!-- burette -->
+    <a-cylinder position="0 1.75 0" radius="0.04" height="0.8" open-ended="true" material="color: #fff; opacity: 0.2; transparent: true; side: double; depthWrite: false"></a-cylinder>
+    <a-cylinder id="naoh" position="0 1.75 0" radius="0.033" height="0.8" material="color: #1e88e5; shader: flat"></a-cylinder>
+    <a-cylinder position="0 1.3 0" radius="0.01" height="0.1" color="#ddd"></a-cylinder>
+    <a-sphere id="drop" position="0 1.24 0" radius="0.014" color="#1e88e5" visible="false"></a-sphere>
+    <!-- conical flask -->
+    <a-cone position="0 0.93 0" radius-bottom="0.17" radius-top="0.045" height="0.28" open-ended="true" material="color: #fff; opacity: 0.2; transparent: true; side: double; depthWrite: false"></a-cone>
+    <a-cylinder position="0 1.12 0" radius="0.045" height="0.1" open-ended="true" material="color: #fff; opacity: 0.2; transparent: true; side: double; depthWrite: false"></a-cylinder>
+    <a-cone id="liquid" position="0 0.86 0" radius-bottom="0.155" radius-top="0.1" height="0.13" material="color: #e53935; shader: flat"></a-cone>
+    <a-text id="cInfo" position="0 2.75 0" align="center" color="#111" width="2.4"></a-text>
+    <a-entity class="btn" data-act="ml" data-label="Add 1 mL" position="-0.55 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="one" data-label="Add 1 drop" position="-0.18 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="check" data-label="Check end" position="0.19 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="reset" data-label="New sample" position="0.56 0.6 0.45"></a-entity>
+    <a-text id="cMsg" position="0.3 1.6 0" color="#111" width="1.4"></a-text>
+  </a-entity>
+
+  <!-- Ohm's law -->
+  <a-entity position="-2.8 0 0" rotation="0 90 0">
+    <a-box position="0 0.75 0" width="1.6" height="0.08" depth="0.8" color="#5a3b28"></a-box>
+    <a-box position="0 0.37 0" width="1.4" height="0.74" depth="0.1" color="#333"></a-box>
+    <a-box position="-0.45 0.88 0" width="0.4" height="0.18" depth="0.25" color="#b03a2e"></a-box>
+    <a-box id="res" position="0.05 0.83 0" width="0.3" height="0.08" depth="0.08" color="#c8a165"></a-box>
+    <a-sphere id="bulb" position="0.5 0.92 0" radius="0.11" material="color: #555; shader: flat"></a-sphere>
+    <a-box position="0 0.8 -0.1" width="1" height="0.015" depth="0.015" color="#c0392b"></a-box>
+    <a-text id="oInfo" position="0 1.75 0" align="center" color="#111" width="2.4"></a-text>
+    <a-text id="oTable" position="0 1.35 0" align="center" color="#111" width="1.6" value="Record V and I here"></a-text>
+    <a-entity class="btn" data-act="vdown" data-label="Volt -" position="-0.55 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="vup" data-label="Volt +" position="-0.18 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="rnext" data-label="Resistor" position="0.19 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="orec" data-label="Record" position="0.56 0.6 0.45"></a-entity>
+  </a-entity>
+  <!-- flame test -->
+  <a-entity position="2.8 0 0" rotation="0 -90 0">
+    <a-box position="0 0.75 0" width="1.6" height="0.08" depth="0.8" color="#2f3b40"></a-box>
+    <a-box position="0 0.37 0" width="1.4" height="0.74" depth="0.1" color="#333"></a-box>
+    <a-cylinder position="0 0.9 0" radius="0.04" height="0.24" color="#999"></a-cylinder>
+    <a-cone id="flame" position="0 1.19 0" radius-bottom="0.07" radius-top="0" height="0.34" material="color: #4a78ff; shader: flat; opacity: 0.85; transparent: true"></a-cone>
+    <a-text id="fInfo" position="0 1.75 0" align="center" color="#111" width="2"></a-text>
+    <a-entity class="btn" data-act="salt" data-label="New salt" position="-0.55 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="burn" data-label="Burn it" position="-0.18 0.6 0.45"></a-entity>
+    <a-entity class="btn" data-act="answer" data-label="Show answer" position="0.19 0.6 0.45"></a-entity>
+  </a-entity>
+
+  <a-entity id="rig" position="0 0 0.3">
+    <a-camera id="cam" position="0 1.6 0">
+      <a-entity id="gaze" visible="false" position="0 0 -0.8" geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.014" material="color: #111; shader: flat"></a-entity>
+    </a-camera>
+    <a-entity laser-controls="hand: left" raycaster="objects: .hit"></a-entity>
+    <a-entity laser-controls="hand: right" raycaster="objects: .hit"></a-entity>
+  </a-entity>
+  <a-entity id="mouse" cursor="rayOrigin: mouse" raycaster="objects: .hit"></a-entity>
+  <a-text value="Drag to look left and right for more experiments" position="0 3 -2.95" align="center" color="#173f35" width="3.5"></a-text>
+</a-scene>
+
+<script>
+const $ = id => document.getElementById(id);
+const scene = document.querySelector('a-scene');
+const text = (id, v) => $(id).setAttribute('value', v);
+
+/* ---------- physics ---------- */
+let L = 0.8, swinging = false, t0 = 0, rows = [];
+function period() { return 2 * Math.PI * Math.sqrt(L / 9.81); }
+function drawPendulum() {
+  $('string').setAttribute('height', L);
+  $('string').setAttribute('position', `0 ${-L / 2} 0`);
+  $('bob').setAttribute('position', `0 ${-L} 0`);
+}
+function physicsInfo(time) {
+  const n = swinging ? Math.floor(time / period()) : 0;
+  text('pInfo', `Simple pendulum\nLength: ${L.toFixed(1)} m\nTime: ${(swinging ? time : 0).toFixed(1)} s   Swings: ${n}`);
+}
+
+/* ---------- chemistry ---------- */
+let used = 0, end = 25;
+function newSample() {
+  end = Math.round(200 + Math.random() * 100) / 10; // 20.0 to 30.0 mL
+  used = 0;
+  text('cMsg', '25 mL HCl (unknown)\n+ universal indicator\nBurette: 0.1 M NaOH\nStop at green.');
+  drawChem();
+}
+function drawChem() {
+  const h = 0.8 * (50 - used) / 50;
+  $('naoh').setAttribute('height', Math.max(h, 0.001));
+  $('naoh').setAttribute('position', `0 ${1.35 + h / 2} 0`);
+  // red (acid) -> orange -> yellow -> green (end point) -> blue -> violet (excess base)
+  const extra = used - end;
+  const color = extra >= 1.5 ? '#7b1fa2' : extra >= 0.35 ? '#1e66d0'
+    : extra > -0.001 ? '#2e9e44'
+    : new THREE.Color('#e53935').lerp(new THREE.Color('#fdd835'), Math.pow(used / end, 2)).getStyle();
+  $('liquid').setAttribute('material', 'color', color);
+  text('cInfo', `Acid-base titration\nNaOH added: ${used.toFixed(1)} mL`);
+}
+function pour(v) {
+  if (used + v > 50) return;
+  used = Math.round((used + v) * 10) / 10;
+  const d = $('drop');
+  d.setAttribute('visible', true);
+  d.setAttribute('animation', 'property: position; from: 0 1.24 0; to: 0 0.93 0; dur: 250; easing: easeInQuad');
+  setTimeout(() => d.setAttribute('visible', false), 260);
+  drawChem();
+}
+
+/* ---------- Ohm's law ---------- */
+let V = 2, ri = 0, oRows = [];
+const R = [10, 20, 50];
+function drawOhm() {
+  const I = V / R[ri];
+  text('oInfo', `Ohm's law\nV = ${V} V   R = ${R[ri]} ohm\nAmmeter: ${I.toFixed(2)} A`);
+  const glow = Math.min(1, V * I / 7);
+  $('bulb').setAttribute('material', 'color', new THREE.Color('#555555').lerp(new THREE.Color('#ffe45c'), glow).getStyle());
+}
+
+/* ---------- flame test ---------- */
+const salts = [['Sodium', '#ffc400'], ['Potassium', '#c58bff'], ['Copper', '#12c9a0'], ['Calcium', '#ff6a2b'], ['Strontium', '#e3122f']];
+let salt = 0;
+const flameColor = c => $('flame').setAttribute('material', 'color', c);
+function newSalt() {
+  salt = Math.floor(Math.random() * salts.length);
+  flameColor('#4a78ff');
+  text('fInfo', 'Flame test\nUnknown salt ready.\nBurn it and guess the metal.');
+}
+
+/* ---------- buttons ---------- */
+const actions = {
+  short() { L = Math.max(0.4, L - 0.2); swinging = false; drawPendulum(); },
+  long()  { L = Math.min(1.2, L + 0.2); swinging = false; drawPendulum(); },
+  swing() { swinging = !swinging; t0 = performance.now(); },
+  record() {
+    const time = (performance.now() - t0) / 1000;
+    if (!swinging || time < 10 * period()) { text('pTable', 'Start and wait for\n10 swings, then Record'); return; }
+    const T = period(), g = 4 * Math.PI ** 2 * L / T ** 2;
+    rows.push(`L=${L.toFixed(1)}m  T=${T.toFixed(2)}s  g=${g.toFixed(2)}`);
+    text('pTable', 'Observations\n' + rows.slice(-5).join('\n'));
+  },
+  ml()  { pour(1); },
+  one() { pour(0.1); },
+  check() {
+    const diff = used - end;
+    if (diff < -0.001) text('cMsg', 'Not green yet.\nAdd more NaOH.');
+    else if (diff < 0.35) text('cMsg', `Perfect end point!\nHCl = 0.1 x ${used.toFixed(1)} / 25\n= ${(0.1 * used / 25).toFixed(4)} M`);
+    else text('cMsg', 'Overshot (blue/violet).\nPress New sample\nand try again.');
+  },
+  vdown() { V = Math.max(0, V - 2); drawOhm(); },
+  vup()   { V = Math.min(12, V + 2); drawOhm(); },
+  rnext() { ri = (ri + 1) % R.length; drawOhm(); },
+  orec()  { oRows.push(`V=${V}  I=${(V / R[ri]).toFixed(2)}  R=${R[ri]}`); text('oTable', oRows.slice(-5).join('\n')); },
+  salt: newSalt,
+  burn()  { flameColor(salts[salt][1]); text('fInfo', 'Flame test\nWhich metal gives\nthis colour?'); },
+  answer() { flameColor(salts[salt][1]); text('fInfo', `Flame test\nAnswer: ${salts[salt][0]}`); },
+  reset: newSample
+};
+
+scene.addEventListener('loaded', () => {
+  document.querySelectorAll('.btn').forEach(b => {
+    const box = document.createElement('a-box');
+    box.className = 'hit';
+    box.setAttribute('width', 0.34);
+    box.setAttribute('height', 0.14);
+    box.setAttribute('depth', 0.04);
+    box.setAttribute('color', '#1f6f5b');
+    const label = document.createElement('a-text');
+    label.setAttribute('value', b.dataset.label);
+    label.setAttribute('align', 'center');
+    label.setAttribute('width', 1.1);
+    label.setAttribute('position', '0 0 0.025');
+    box.append(label);
+    b.append(box);
+    box.addEventListener('click', () => actions[b.dataset.act]());
+    box.addEventListener('mouseenter', () => box.setAttribute('color', '#d9822b'));
+    box.addEventListener('mouseleave', () => box.setAttribute('color', '#1f6f5b'));
+  });
+  drawPendulum();
+  newSample();
+
+  drawOhm();
+  newSalt();
+  setInterval(() => physicsInfo((performance.now() - t0) / 1000), 100);
+  (function animate() {
+    const time = (performance.now() - t0) / 1000;
+    const angle = swinging ? 12 * Math.cos(2 * Math.PI * time / period()) : 0;
+    $('pivot').object3D.rotation.z = angle * Math.PI / 180;
+    // setTimeout keeps running inside a VR session
+    setTimeout(animate, 16);
+  })();
+});
+
+/* phone VR box: look at a button for 1.5 s to press it */
+scene.addEventListener('enter-vr', () => {
+  if (!AFRAME.utils.device.isMobile() || AFRAME.utils.device.isMobileVR()) return;
+  $('mouse').removeAttribute('cursor');
+  $('mouse').removeAttribute('raycaster');
+  $('gaze').setAttribute('visible', true);
+  $('gaze').setAttribute('cursor', 'fuse: true; fuseTimeout: 1500');
+  $('gaze').setAttribute('raycaster', 'objects: .hit');
+});
+scene.addEventListener('exit-vr', () => {
+  if (!$('gaze').getAttribute('visible')) return;
+  $('gaze').removeAttribute('cursor');
+  $('gaze').removeAttribute('raycaster');
+  $('gaze').setAttribute('visible', false);
+  $('mouse').setAttribute('cursor', 'rayOrigin: mouse');
+  $('mouse').setAttribute('raycaster', 'objects: .hit');
+});
+</script>
+</body>
+</html>
